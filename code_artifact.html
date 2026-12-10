@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>علی علینقی | کارشناس ارشد اکتشاف معدن، تخمین ذخیره و مدل‌سازی سه‌بعدی</title>
+  <meta name="description" content="وب‌سایت تخصصی علی علینقی — کارشناس ارشد اکتشاف معدن، تخمین ذخیره، مدل‌سازی زمین‌شناسی سه‌بعدی و ممیزی فنی مطابق استانداردهای JORC و NI 43-101." />
+
+  <!-- Google Fonts: Vazirmatn for Persian, Cinzel & Plus Jakarta Sans & JetBrains Mono for Technical Luxury -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#080A0D',
+              900: '#0B0E11',
+              800: '#12171E',
+              700: '#1A212B',
+            },
+            gold: {
+              300: '#EAD289',
+              400: '#D4AF37',
+              500: '#C5A059',
+              600: '#9E7B36',
+            },
+            alabaster: '#F4F1EA',
+            slateText: '#9CA3AF',
+          },
+          fontFamily: {
+            sans: ['Vazirmatn', 'Plus Jakarta Sans', 'sans-serif'],
+            display: ['Vazirmatn', 'Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            latin: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          boxShadow: {
+            'gold-glow': '0 0 35px -5px rgba(212, 175, 55, 0.22)',
+            'gold-soft': '0 10px 30px -10px rgba(212, 175, 55, 0.14)',
+            'luxury-card': '0 20px 40px -15px rgba(0, 0, 0, 0.7)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #0B0E11;
+      --bg-secondary: #12171E;
+      --gold-primary: #D4AF37;
+      --gold-muted: #C5A059;
+      --text-primary: #F4F1EA;
+      --text-secondary: #9CA3AF;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Vazirmatn', sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: rgba(212, 175, 55, 0.28);
+      color: #F4F1EA;
+    }
+
+    /* Gold Gradient Text */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #F3E2A9 0%, #D4AF37 45%, #B88E38 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Luxury Glass Panel */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(18, 23, 30, 0.78) 0%, rgba(11, 14, 17, 0.92) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(212, 175, 55, 0.42);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.75), 0 0 28px -8px rgba(212, 175, 55, 0.16);
+      transform: translateY(-3px);
+    }
+
+    /* Topographic Ambient Radial Layer */
+    .topo-grid-bg {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(197, 160, 89, 0.05) 0%, transparent 50%);
+    }
+
+    /* Subtle Hairline Divider */
+    .hairline-gold {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.35) 50%, transparent 100%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080A0D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232B36;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9E7B36;
+    }
+
+    /* Animated Contour Lines */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.01); }
+    }
+    .animate-topo {
+      animation: floatSlow 14s ease-in-out infinite;
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="antialiased topo-grid-bg relative">
+
+  <!-- Ambient Top Light Aura -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 h-[520px] bg-gradient-to-b from-gold-400/[0.045] via-transparent to-transparent z-0"></div>
+
+  <!-- Interactive Topographic Canvas Background -->
+  <canvas id="topoCanvas" class="pointer-events-none fixed inset-0 w-full h-full opacity-45 z-0"></canvas>
+
+  <!-- ==================== 1. HEADER / NAVIGATION ==================== -->
+  <header id="mainHeader" class="sticky top-0 z-50 border-b border-gold-400/15 bg-obsidian-900/80 backdrop-blur-xl transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+
+        <!-- Brand Identity -->
+        <a href="#top" class="flex items-center gap-3.5 group focus:outline-none">
+          <!-- Hexagonal Crystal Monogram -->
+          <div class="relative w-11 h-11 flex items-center justify-center rounded-xl bg-obsidian-800 border border-gold-400/35 shadow-gold-soft group-hover:border-gold-400 transition-all duration-300">
+            <svg class="w-9 h-9 text-gold-400" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.75"/>
+              <polygon points="20,6 32,13 32,27 20,34 8,27 8,13" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.35"/>
+              <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#F4F1EA" font-family="Cinzel, serif" font-weight="700" font-size="12" letter-spacing="0.5">AA</text>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-lg font-bold tracking-tight text-alabaster group-hover:text-gold-300 transition-colors" data-fa="علی علینقی" data-en="Ali Alinaghi">علی علینقی</span>
+            <span class="text-xs text-gold-400/90 font-medium" data-fa="اکتشاف معدن و تخمین ذخیره" data-en="Mineral Exploration & Resource Estimation">اکتشاف معدن و تخمین ذخیره</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slateText">
+          <a href="#services" class="hover:text-gold-300 transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-0 after:h-[1.5px] after:bg-gold-400 hover:after:w-full after:transition-all" data-fa="خدمات" data-en="Services">خدمات</a>
+          <a href="#knowledge" data-filter="articles" class="nav-pillar-link hover:text-gold-300 transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-0 after:h-[1.5px] after:bg-gold-400 hover:after:w-full after:transition-all" data-fa="مقالات" data-en="Articles">مقالات</a>
+          <a href="#knowledge" data-filter="atlas" class="nav-pillar-link hover:text-gold-300 transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-0 after:h-[1.5px] after:bg-gold-400 hover:after:w-full after:transition-all" data-fa="اطلس کانسارها" data-en="Deposit Atlas">اطلس کانسارها</a>
+          <a href="#knowledge" data-filter="tools" class="nav-pillar-link hover:text-gold-300 transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-0 after:h-[1.5px] after:bg-gold-400 hover:after:w-full after:transition-all" data-fa="ابزارها" data-en="Tools">ابزارها</a>
+          <a href="#knowledge" data-filter="glossary" class="nav-pillar-link hover:text-gold-300 transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-0 after:h-[1.5px] after:bg-gold-400 hover:after:w-full after:transition-all" data-fa="واژه‌نامه" data-en="Glossary">واژه‌نامه</a>
+          <a href="#contact" class="hover:text-gold-300 transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-0 after:h-[1.5px] after:bg-gold-400 hover:after:w-full after:transition-all" data-fa="تماس" data-en="Contact">تماس</a>
+        </nav>
+
+        <!-- Actions: Language Toggle & Executive CTA -->
+        <div class="hidden sm:flex items-center gap-3">
+          <button id="langToggleBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-latin font-semibold tracking-wide text-alabaster/90 bg-obsidian-800/90 border border-gold-400/25 hover:border-gold-400/60 hover:text-gold-300 transition-all flex items-center gap-1.5" title="تغییر زبان پیش‌نمایش">
+            <svg class="w-3.5 h-3.5 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+            </svg>
+            <span id="langToggleText">English</span>
+          </button>
+
+          <a href="#contact" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-l from-gold-400 via-gold-500 to-gold-400 text-obsidian-950 shadow-gold-soft hover:shadow-gold-glow hover:brightness-105 transition-all" data-fa="درخواست مشاوره" data-en="Request Consultation">
+            درخواست مشاوره
+          </a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" type="button" aria-label="باز کردن منو" class="lg:hidden p-2.5 rounded-xl bg-obsidian-800 border border-gold-400/20 text-alabaster hover:text-gold-400 transition-colors">
+          <svg id="menuIconOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-gold-400/15 bg-obsidian-900/95 backdrop-blur-2xl">
+      <div class="px-4 pt-3 pb-6 space-y-2">
+        <a href="#services" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-alabaster hover:bg-obsidian-800 hover:text-gold-300" data-fa="خدمات" data-en="Services">خدمات</a>
+        <a href="#knowledge" data-filter="articles" class="mobile-nav-link nav-pillar-link block px-4 py-3 rounded-xl text-sm font-medium text-alabaster hover:bg-obsidian-800 hover:text-gold-300" data-fa="مقالات" data-en="Articles">مقالات</a>
+        <a href="#knowledge" data-filter="atlas" class="mobile-nav-link nav-pillar-link block px-4 py-3 rounded-xl text-sm font-medium text-alabaster hover:bg-obsidian-800 hover:text-gold-300" data-fa="اطلس کانسارها" data-en="Deposit Atlas">اطلس کانسارها</a>
+        <a href="#knowledge" data-filter="tools" class="mobile-nav-link nav-pillar-link block px-4 py-3 rounded-xl text-sm font-medium text-alabaster hover:bg-obsidian-800 hover:text-gold-300" data-fa="ابزارها" data-en="Tools">ابزارها</a>
+        <a href="#knowledge" data-filter="glossary" class="mobile-nav-link nav-pillar-link block px-4 py-3 rounded-xl text-sm font-medium text-alabaster hover:bg-obsidian-800 hover:text-gold-300" data-fa="واژه‌نامه" data-en="Glossary">واژه‌نامه</a>
+        <a href="#contact" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-alabaster hover:bg-obsidian-800 hover:text-gold-300" data-fa="تماس" data-en="Contact">تماس</a>
+
+        <div class="pt-3 flex items-center gap-3 px-2">
+          <button id="langToggleBtnMobile" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-latin font-semibold text-center text-alabaster bg-obsidian-800 border border-gold-400/25">
+            English
+          </button>
+          <a href="#contact" class="mobile-nav-link flex-1 py-2.5 rounded-xl text-xs font-bold text-center bg-gold-400 text-obsidian-950" data-fa="درخواست مشاوره" data-en="Consultation">
+            درخواست مشاوره
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section class="relative pt-14 pb-20 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32 overflow-hidden">
+      <!-- Decorative SVG Contour Ring -->
+      <div class="pointer-events-none absolute -top-24 -left-24 w-[540px] h-[540px] opacity-20 animate-topo">
+        <svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M250 45C358 45 452 128 455 236C458 344 372 448 264 454C156 460 52 374 46 266C40 158 142 45 250 45Z" stroke="#D4AF37" stroke-width="1"/>
+          <path d="M250 85C338 85 415 152 418 240C421 328 350 412 262 417C174 422 88 352 83 264C78 176 162 85 250 85Z" stroke="#D4AF37" stroke-width="0.8" stroke-dasharray="4 4"/>
+          <path d="M250 128C318 128 378 180 380 248C382 316 328 376 260 380C192 384 128 330 124 262C120 194 182 128 250 128Z" stroke="#C5A059" stroke-width="0.7"/>
+          <path d="M250 172C298 172 340 208 342 256C344 304 304 342 256 344C208 346 168 308 166 260C164 212 202 172 250 172Z" stroke="#D4AF37" stroke-width="0.6"/>
+        </svg>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+          <!-- Hero Main Content (8 Columns) -->
+          <div class="lg:col-span-8 space-y-7">
+            <!-- Eyebrow Standards Badge -->
+            <div class="inline-flex flex-wrap items-center gap-2.5 px-4 py-2 rounded-full bg-obsidian-800/90 border border-gold-400/30 shadow-gold-soft">
+              <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+              <span class="text-xs sm:text-sm font-medium text-gold-300 tracking-wide" data-fa="استانداردهای بین‌المللی:" data-en="International Standards:">استانداردهای بین‌المللی:</span>
+              <span class="font-mono text-xs sm:text-sm font-semibold text-alabaster tracking-wider">JORC • NI 43-101 • CIM</span>
+              <span class="hidden sm:inline text-gold-400/40">|</span>
+              <span class="text-xs text-slateText" data-fa="ایران و کشورهای همسایه" data-en="Iran & Neighboring Regions">ایران و کشورهای همسایه</span>
+            </div>
+
+            <!-- H1 Name & Executive Title -->
+            <div class="space-y-3">
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                <span class="text-gold-gradient" data-fa="علی علینقی" data-en="Ali Alinaghi">علی علینقی</span>
+              </h1>
+              <p class="text-xl sm:text-2xl lg:text-[26px] font-semibold text-alabaster/95 leading-snug" data-fa="کارشناس ارشد اکتشاف معدن، تخمین ذخیره و مدل‌سازی سه‌بعدی" data-en="Senior Mineral Exploration, Resource Estimation & 3D Modeling Specialist">
+                کارشناس ارشد اکتشاف معدن، تخمین ذخیره و مدل‌سازی سه‌بعدی
+              </p>
+            </div>
+
+            <!-- Executive Bio / Value Proposition -->
+            <p class="text-base sm:text-lg text-slateText leading-relaxed max-w-3xl font-normal" data-fa="بیش از ۱۰ سال تجربه تخصصی در اکتشاف معدن، تخمین ذخیره، مدل‌سازی زمین‌شناسی سه‌بعدی، ژئوفیزیک، ژئوشیمی، دورسنجی و مدیریت پروژه برای کانسارهای طلا، مس و فلزات پایه. تمرکز بر شفافیت روش، قابلیت ممیزی نتایج و انطباق با استانداردهای پذیرفته‌شدهٔ بین‌المللی." data-en="Over 10 years of specialized experience in mineral exploration, resource estimation, 3D geological modeling, geophysics, geochemistry, remote sensing, and project management for gold, copper, and base metal deposits. Focused on methodological transparency, auditability, and compliance with international reporting standards.">
+              بیش از ۱۰ سال تجربه تخصصی در اکتشاف معدن، تخمین ذخیره، مدل‌سازی زمین‌شناسی سه‌بعدی، ژئوفیزیک، ژئوشیمی، دورسنجی و مدیریت پروژه برای کانسارهای طلا، مس و فلزات پایه. تمرکز بر شفافیت روش، قابلیت ممیزی نتایج و انطباق با استانداردهای پذیرفته‌شدهٔ بین‌المللی.
+            </p>
+
+            <!-- Primary & Secondary CTAs -->
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#contact" class="px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold bg-gradient-to-l from-gold-400 via-gold-500 to-gold-400 text-obsidian-950 shadow-gold-glow hover:brightness-105 transition-all flex items-center gap-2.5">
+                <span data-fa="شروع بررسی محدوده یا پروژه" data-en="Initiate Project or Target Review">شروع بررسی محدوده یا پروژه</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </a>
+
+              <a href="#services" class="px-7 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-alabaster bg-obsidian-800/80 border border-gold-400/30 hover:border-gold-400 hover:bg-obsidian-800 transition-all" data-fa="مشاهده خدمات تخصصی" data-en="Explore Specialized Services">
+                مشاهده خدمات تخصصی
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Right Visual Artifact: 3D Wireframe Orebody & Core Card (4 Columns) -->
+          <div class="lg:col-span-4">
+            <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
+              <!-- Subtle Corner Gold Accent -->
+              <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-gold-400/15 to-transparent pointer-events-none"></div>
+
+              <div class="flex items-center justify-between border-b border-gold-400/15 pb-4 mb-5">
+                <div>
+                  <span class="font-mono text-[11px] uppercase tracking-widest text-gold-400 block">3D BLOCK MODEL // QA-QC</span>
+                  <h2 class="text-sm font-bold text-alabaster mt-0.5" data-fa="معماری تصمیم‌گیری اکتشافی" data-en="Exploration Decision Architecture">معماری تصمیم‌گیری اکتشافی</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-gold-400/10 border border-gold-400/25 font-mono text-[11px] text-gold-300">AU • CU • ZN</span>
+              </div>
+
+              <!-- Stylized 3D Wireframe Orebody SVG Illustration -->
+              <div class="relative py-3 flex justify-center">
+                <svg class="w-full max-w-[270px] h-auto" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Isometric Grid Base -->
+                  <path d="M140 195L260 135L140 75L20 135L140 195Z" stroke="#D4AF37" stroke-opacity="0.22" stroke-width="1"/>
+                  <path d="M80 165L200 105M110 180L230 120M50 150L170 90" stroke="#D4AF37" stroke-opacity="0.14" stroke-width="0.8"/>
+                  <path d="M200 165L80 105M170 180L50 120M230 150L110 90" stroke="#D4AF37" stroke-opacity="0.14" stroke-width="0.8"/>
+
+                  <!-- Subsurface Orebody Shell (Wireframe Polygon) -->
+                  <polygon points="140,38 205,72 192,126 140,152 88,126 75,72" fill="url(#oreGrad)" stroke="#D4AF37" stroke-width="1.4"/>
+                  <polygon points="140,56 184,80 174,118 140,136 106,118 96,80" fill="rgba(212,175,55,0.12)" stroke="#F3E2A9" stroke-width="0.9" stroke-dasharray="3 2"/>
+
+                  <!-- Drillhole Traces -->
+                  <line x1="95" y1="18" x2="122" y2="158" stroke="#F4F1EA" stroke-opacity="0.65" stroke-width="1.2"/>
+                  <line x1="145" y1="12" x2="145" y2="168" stroke="#D4AF37" stroke-width="1.6"/>
+                  <line x1="192" y1="22" x2="164" y2="154" stroke="#F4F1EA" stroke-opacity="0.65" stroke-width="1.2"/>
+
+                  <!-- High-Grade Intercept Nodes -->
+                  <circle cx="145" cy="88" r="4.5" fill="#D4AF37" stroke="#0B0E11" stroke-width="1.5"/>
+                  <circle cx="112" cy="105" r="3.5" fill="#EAD289"/>
+                  <circle cx="173" cy="102" r="3.5" fill="#EAD289"/>
+
+                  <defs>
+                    <linearGradient id="oreGrad" x1="75" y1="38" x2="205" y2="152" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#D4AF37" stop-opacity="0.24"/>
+                      <stop offset="1" stop-color="#12171E" stop-opacity="0.05"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              <!-- Audit Metadata Footer inside Card -->
+              <div class="mt-4 pt-4 border-t border-gold-400/15 grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-obsidian-950/70 rounded-xl p-2.5 border border-white/5">
+                  <span class="text-slateText block text-[11px]" data-fa="روش تخمین" data-en="Estimation Method">روش تخمین</span>
+                  <span class="font-mono text-alabaster font-medium mt-0.5 block">OK / IK / SGS</span>
+                </div>
+                <div class="bg-obsidian-950/70 rounded-xl p-2.5 border border-white/5">
+                  <span class="text-slateText block text-[11px]" data-fa="استاندارد گزارش" data-en="Reporting Code">استاندارد گزارش</span>
+                  <span class="font-mono text-gold-300 font-medium mt-0.5 block">JORC / NI 43-101</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Key Metrics Bar (4 Luxury Stat Cards) -->
+        <div class="mt-14 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div class="glass-panel rounded-2xl p-5 sm:p-6">
+            <div class="text-2xl sm:text-3xl font-extrabold text-gold-gradient mb-1.5" data-fa="+۱۰ سال" data-en="+10 Years">+۱۰ سال</div>
+            <p class="text-xs sm:text-sm text-slateText leading-relaxed" data-fa="تجربه تخصصی اکتشاف و تخمین ذخیره" data-en="Specialized experience in exploration & resource estimation">تجربه تخصصی اکتشاف و تخمین ذخیره</p>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 sm:p-6">
+            <div class="text-xl sm:text-2xl font-mono font-bold text-gold-gradient mb-2 tracking-tight">JORC / NI 43-101</div>
+            <p class="text-xs sm:text-sm text-slateText leading-relaxed" data-fa="انطباق کامل با استانداردهای گزارش‌دهی بین‌المللی" data-en="Full compliance with international reporting codes">انطباق کامل با استانداردهای گزارش‌دهی بین‌المللی</p>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 sm:p-6">
+            <div class="text-xl sm:text-2xl font-extrabold text-gold-gradient mb-2" data-fa="طلا، مس و پلی‌متال" data-en="Gold, Copper & Polymetallic">طلا، مس و پلی‌متال</div>
+            <p class="text-xs sm:text-sm text-slateText leading-relaxed" data-fa="تمرکز بر کانسارهای استراتژیک در ایران و منطقه" data-en="Focus on strategic deposits in Iran and the region">تمرکز بر کانسارهای استراتژیک در ایران و منطقه</p>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 sm:p-6">
+            <div class="text-2xl sm:text-3xl font-extrabold text-gold-gradient mb-1.5" data-fa="۱۰۰٪ قابل ممیزی" data-en="100% Auditable">۱۰۰٪ قابل ممیزی</div>
+            <p class="text-xs sm:text-sm text-slateText leading-relaxed" data-fa="شفافیت کامل داده‌ها، QA/QC و مدل‌سازی زمین‌آماری" data-en="Complete data transparency, QA/QC, and geostatistical modeling">شفافیت کامل داده‌ها، QA/QC و مدل‌سازی زمین‌آماری</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline-gold max-w-6xl mx-auto"></div>
+
+    <!-- ==================== 3. SERVICES SECTION ==================== -->
+    <section id="services" class="py-20 sm:py-28 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Section Heading -->
+        <div class="max-w-3xl mb-14 sm:mb-16">
+          <div class="inline-flex items-center gap-2 text-gold-400 font-mono text-xs tracking-widest uppercase mb-3">
+            <span class="w-6 h-[1px] bg-gold-400"></span>
+            <span>TECHNICAL SERVICES</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-alabaster mb-4" data-fa="خدمات تخصصی" data-en="Specialized Services">خدمات تخصصی</h2>
+          <p class="text-base sm:text-lg text-slateText leading-relaxed" data-fa="هر خدمت با رویکرد مهندسی دقیق، کنترل کیفیت داده‌ها (QA/QC) و مستندسازی قابل ممیزی طراحی شده است." data-en="Every service is engineered with strict technical rigor, data quality control (QA/QC), and auditable documentation.">
+            هر خدمت با رویکرد مهندسی دقیق، کنترل کیفیت داده‌ها (QA/QC) و مستندسازی قابل ممیزی طراحی شده است.
+          </p>
+        </div>
+
+        <!-- 6 Luxury Service Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          <!-- Service 1 -->
+          <article class="glass-panel rounded-2xl p-7 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 group-hover:scale-105 group-hover:border-gold-400 transition-all">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-gold-400/60">01</span>
+              </div>
+              <h3 class="text-xl font-bold text-alabaster mb-3 group-hover:text-gold-300 transition-colors" data-fa="تخمین ذخیره و زمین‌آمار" data-en="Resource Estimation & Geostatistics">تخمین ذخیره و زمین‌آمار</h3>
+              <p class="text-sm text-slateText leading-relaxed" data-fa="تحلیل آماری و زمین‌آمار (Kriging, Simulation)، اعتبارسنجی مدل بلوکی و طبقه‌بندی ذخایر مطابق JORC و NI 43-101." data-en="Statistical and geostatistical analysis (Kriging, Simulation), block model validation, and resource classification compliant with JORC & NI 43-101.">
+                تحلیل آماری و زمین‌آمار (Kriging, Simulation)، اعتبارسنجی مدل بلوکی و طبقه‌بندی ذخایر مطابق JORC و NI 43-101.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-gold-400/80">
+              <span>Variography • Block Model</span>
+              <span>JORC / CIM</span>
+            </div>
+          </article>
+
+          <!-- Service 2 -->
+          <article class="glass-panel rounded-2xl p-7 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 group-hover:scale-105 group-hover:border-gold-400 transition-all">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-gold-400/60">02</span>
+              </div>
+              <h3 class="text-xl font-bold text-alabaster mb-3 group-hover:text-gold-300 transition-colors" data-fa="مدل‌سازی زمین‌شناسی سه‌بعدی" data-en="3D Geological Modeling">مدل‌سازی زمین‌شناسی سه‌بعدی</h3>
+              <p class="text-sm text-slateText leading-relaxed" data-fa="ساخت مدل‌های ساختاری، سنگ‌شناسی و عیاری سه‌بعدی یکپارچه برای بهینه‌سازی طراحی حفاری و معدن‌کاری." data-en="Construction of integrated 3D structural, lithological, and grade domains to optimize drillhole targeting and mine planning.">
+                ساخت مدل‌های ساختاری، سنگ‌شناسی و عیاری سه‌بعدی یکپارچه برای بهینه‌سازی طراحی حفاری و معدن‌کاری.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-gold-400/80">
+              <span>Implicit & Explicit 3D</span>
+              <span>Domaining</span>
+            </div>
+          </article>
+
+          <!-- Service 3 -->
+          <article class="glass-panel rounded-2xl p-7 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 group-hover:scale-105 group-hover:border-gold-400 transition-all">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-gold-400/60">03</span>
+              </div>
+              <h3 class="text-xl font-bold text-alabaster mb-3 group-hover:text-gold-300 transition-colors" data-fa="طراحی و مدیریت اکتشاف" data-en="Exploration Design & Management">طراحی و مدیریت اکتشاف</h3>
+              <p class="text-sm text-slateText leading-relaxed" data-fa="برنامه‌ریزی شبکه حفاری، نظارت بر عملیات صحرایی، مغزه‌گیری و مدیریت پروژه‌های اکتشافی از پی‌جویی تا اکتشاف تفصیلی." data-en="Drill grid planning, field supervision, core logging protocols, and end-to-end exploration management from grassroots to detailed stages.">
+                برنامه‌ریزی شبکه حفاری، نظارت بر عملیات صحرایی، مغزه‌گیری و مدیریت پروژه‌های اکتشافی از پی‌جویی تا اکتشاف تفصیلی.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-gold-400/80">
+              <span>Drill Planning • Logging</span>
+              <span>Field Ops</span>
+            </div>
+          </article>
+
+          <!-- Service 4 -->
+          <article class="glass-panel rounded-2xl p-7 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 group-hover:scale-105 group-hover:border-gold-400 transition-all">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-gold-400/60">04</span>
+              </div>
+              <h3 class="text-xl font-bold text-alabaster mb-3 group-hover:text-gold-300 transition-colors" data-fa="ژئوفیزیک، ژئوشیمی و دورسنجی" data-en="Geophysics, Geochemistry & Remote Sensing">ژئوفیزیک، ژئوشیمی و دورسنجی</h3>
+              <p class="text-sm text-slateText leading-relaxed" data-fa="پردازش و تلفیق داده‌های چندلایه، بارزسازی دگرسانی‌ها و شناسایی آنومالی‌های پنهان و اهداف حفاری." data-en="Multi-layer data integration, hydrothermal alteration mapping, and delineation of concealed anomalies and drill targets.">
+                پردازش و تلفیق داده‌های چندلایه، بارزسازی دگرسانی‌ها و شناسایی آنومالی‌های پنهان و اهداف حفاری.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-gold-400/80">
+              <span>GIS • Multi-Layer</span>
+              <span>Target Gen</span>
+            </div>
+          </article>
+
+          <!-- Service 5 -->
+          <article class="glass-panel rounded-2xl p-7 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 group-hover:scale-105 group-hover:border-gold-400 transition-all">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-gold-400/60">05</span>
+              </div>
+              <h3 class="text-xl font-bold text-alabaster mb-3 group-hover:text-gold-300 transition-colors" data-fa="بازبینی فنی و ممیزی گزارش‌ها" data-en="Technical Review & Due Diligence">بازبینی فنی و ممیزی گزارش‌ها</h3>
+              <p class="text-sm text-slateText leading-relaxed" data-fa="ارزیابی مستقل گزارش‌های اکتشافی، ممیزی پایگاه داده، کنترل کیفیت QA/QC و کاهش ریسک سرمایه‌گذاری معدنی." data-en="Independent review of exploration reports, database auditing, QA/QC verification, and mineral investment risk mitigation.">
+                ارزیابی مستقل گزارش‌های اکتشافی، ممیزی پایگاه داده، کنترل کیفیت QA/QC و کاهش ریسک سرمایه‌گذاری معدنی.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-gold-400/80">
+              <span>QA/QC Audit</span>
+              <span>Due Diligence</span>
+            </div>
+          </article>
+
+          <!-- Service 6 -->
+          <article class="glass-panel rounded-2xl p-7 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 group-hover:scale-105 group-hover:border-gold-400 transition-all">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs text-gold-400/60">06</span>
+              </div>
+              <h3 class="text-xl font-bold text-alabaster mb-3 group-hover:text-gold-300 transition-colors" data-fa="مشاوره و آموزش تخصصی" data-en="Advisory & Technical Training">مشاوره و آموزش تخصصی</h3>
+              <p class="text-sm text-slateText leading-relaxed" data-fa="انتقال دانش، تدوین دستورالعمل‌های استاندارد اکتشافی و مشاوره راهبردی به تیم‌های فنی و هلدینگ‌های معدنی." data-en="Knowledge transfer, SOP authoring for exploration workflows, and strategic advisory for technical teams and mining holdings.">
+                انتقال دانش، تدوین دستورالعمل‌های استاندارد اکتشافی و مشاوره راهبردی به تیم‌های فنی و هلدینگ‌های معدنی.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-gold-400/80">
+              <span>SOPs & Workflows</span>
+              <span>Advisory</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. KNOWLEDGE HUB (BENTO GRID + INTERACTIVE DRAWER) ==================== -->
+    <section id="knowledge" class="py-20 sm:py-28 bg-obsidian-950/60 border-y border-gold-400/15 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div>
+            <div class="inline-flex items-center gap-2 text-gold-400 font-mono text-xs tracking-widest uppercase mb-3">
+              <span class="w-6 h-[1px] bg-gold-400"></span>
+              <span>KNOWLEDGE ECOSYSTEM</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-alabaster" data-fa="پایگاه دانش و منابع تخصصی" data-en="Knowledge Base & Technical Resources">پایگاه دانش و منابع تخصصی</h2>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-tab="all" class="pillar-tab active px-4 py-2 rounded-xl text-xs font-semibold bg-gold-400 text-obsidian-950 transition-all" data-fa="همه بخش‌ها" data-en="All Pillars">همه بخش‌ها</button>
+            <button type="button" data-tab="atlas" class="pillar-tab px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-800 text-slateText border border-gold-400/20 hover:text-gold-300 transition-all" data-fa="اطلس کانسارها" data-en="Deposit Atlas">اطلس کانسارها</button>
+            <button type="button" data-tab="articles" class="pillar-tab px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-800 text-slateText border border-gold-400/20 hover:text-gold-300 transition-all" data-fa="مقالات" data-en="Articles">مقالات</button>
+            <button type="button" data-tab="tools" class="pillar-tab px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-800 text-slateText border border-gold-400/20 hover:text-gold-300 transition-all" data-fa="ابزارها" data-en="Tools">ابزارها</button>
+            <button type="button" data-tab="glossary" class="pillar-tab px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian-800 text-slateText border border-gold-400/20 hover:text-gold-300 transition-all" data-fa="واژه‌نامه" data-en="Glossary">واژه‌نامه</button>
+          </div>
+        </div>
+
+        <!-- Bento Grid of the 4 Signature Knowledge Pillars -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <!-- Pillar 1: اطلس کانسارها (Large Featured Bento Card - 7 Cols) -->
+          <div data-pillar="atlas" class="pillar-card lg:col-span-7 glass-panel rounded-2xl p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-gold-400/[0.06] blur-2xl pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-300 font-mono text-xs">DEPOSIT ATLAS</span>
+                <span class="text-xs text-slateText font-mono">Porphyry • Epithermal • Orogenic Au</span>
+              </div>
+              <h3 class="text-2xl font-bold text-alabaster mb-3" data-fa="اطلس کانسارها" data-en="Deposit Atlas">اطلس کانسارها</h3>
+              <p class="text-sm sm:text-base text-slateText leading-relaxed mb-6" data-fa="مرجع ساختاریافته تیپ‌های کانساری، ویژگی‌های زمین‌شناسی و شاخص‌های اکتشافی ایران و جهان." data-en="Structured reference of mineral deposit types, geological characteristics, and exploration vectors across Iran and worldwide.">
+                مرجع ساختاریافته تیپ‌های کانساری، ویژگی‌های زمین‌شناسی و شاخص‌های اکتشافی ایران و جهان.
+              </p>
+
+              <!-- Sample Entries Preview -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                <div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                  <span class="text-xs font-bold text-gold-300 block">مس پورفیری (Porphyry Cu-Au-Mo)</span>
+                  <span class="text-xs text-slateText mt-1 block">زون‌بندی دگرسانی، رگچه‌های استوک‌ورک و شاخص‌های ژئوشیمیایی</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                  <span class="text-xs font-bold text-gold-300 block">طلای اپی‌حرارتی و کوهزایی</span>
+                  <span class="text-xs text-slateText mt-1 block">کنترل‌های ساختاری، سیالات کانی‌ساز و الگوی نمونه‌برداری</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-gold-400/15">
+              <button type="button" onclick="openKnowledgeModal('atlas')" class="inline-flex items-center gap-2 text-sm font-semibold text-gold-400 hover:text-gold-300 transition-colors">
+                <span data-fa="مشاهده مدخل‌های نمونه اطلس" data-en="Preview Atlas Entries">مشاهده مدخل‌های نمونه اطلس</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </button>
+              <a href="https://alialinaghi72.github.io" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-slateText hover:text-alabaster">alialinaghi72.github.io ↗</a>
+            </div>
+          </div>
+
+          <!-- Pillar 2: مقالات تخصصی (5 Cols) -->
+          <div data-pillar="articles" class="pillar-card lg:col-span-5 glass-panel rounded-2xl p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-300 font-mono text-xs">TECHNICAL ARTICLES</span>
+                <span class="text-xs text-slateText font-mono">RSS • Notes</span>
+              </div>
+              <h3 class="text-2xl font-bold text-alabaster mb-3" data-fa="مقالات تخصصی" data-en="Technical Articles">مقالات تخصصی</h3>
+              <p class="text-sm sm:text-base text-slateText leading-relaxed mb-6" data-fa="تحلیل‌های عمیق در حوزه زمین‌آمار، QA/QC، مدل‌سازی سه‌بعدی و استانداردهای گزارش‌دهی." data-en="In-depth analyses on geostatistics, QA/QC protocols, 3D geological modeling, and international reporting standards.">
+                تحلیل‌های عمیق در حوزه زمین‌آمار، QA/QC، مدل‌سازی سه‌بعدی و استانداردهای گزارش‌دهی.
+              </p>
+
+              <ul class="space-y-2.5 text-xs text-alabaster/90 mb-6">
+                <li class="flex items-center gap-2.5 p-2.5 rounded-lg bg-obsidian-950/60 border border-white/5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                  <span>اصول طراحی برنامه کنترل کیفیت (CRM, Blank, Duplicate) در حفاری</span>
+                </li>
+                <li class="flex items-center gap-2.5 p-2.5 rounded-lg bg-obsidian-950/60 border border-white/5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                  <span>انتخاب اندازه بلوک بهینه و اعتبارسنجی کریجینگ در تخمین ذخیره</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-gold-400/15">
+              <button type="button" onclick="openKnowledgeModal('articles')" class="inline-flex items-center gap-2 text-sm font-semibold text-gold-400 hover:text-gold-300 transition-colors">
+                <span data-fa="مطالعه فهرست مقالات" data-en="Browse Articles">مطالعه فهرست مقالات</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </button>
+              <span class="text-xs font-mono text-slateText">RSS Feed</span>
+            </div>
+          </div>
+
+          <!-- Pillar 3: ابزارهای محاسباتی (6 Cols) -->
+          <div data-pillar="tools" class="pillar-card lg:col-span-6 glass-panel rounded-2xl p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-300 font-mono text-xs">EXPLORATION TOOLS</span>
+                <span class="text-xs text-slateText font-mono">Calculators & Scripts</span>
+              </div>
+              <h3 class="text-2xl font-bold text-alabaster mb-3" data-fa="ابزارهای محاسباتی" data-en="Exploration Tools">ابزارهای محاسباتی</h3>
+              <p class="text-sm sm:text-base text-slateText leading-relaxed mb-5" data-fa="ابزارهای کاربردی و اسکریپت‌های کمکی برای محاسبات سریع اکتشافی و تحلیل داده." data-en="Practical calculators and utility scripts for rapid exploration computations and geochemical/drillhole data analysis.">
+                ابزارهای کاربردی و اسکریپت‌های کمکی برای محاسبات سریع اکتشافی و تحلیل داده.
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-gold-400/15">
+              <button type="button" onclick="openKnowledgeModal('tools')" class="inline-flex items-center gap-2 text-sm font-semibold text-gold-400 hover:text-gold-300 transition-colors">
+                <span data-fa="باز کردن محاسبه‌گر سریع عیار و تناژ" data-en="Launch Quick Grade-Tonnage Tool">باز کردن محاسبه‌گر سریع عیار و تناژ</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </button>
+              <span class="text-xs font-mono text-gold-400/70">Interactive</span>
+            </div>
+          </div>
+
+          <!-- Pillar 4: واژه‌نامه تخصصی (6 Cols) -->
+          <div data-pillar="glossary" class="pillar-card lg:col-span-6 glass-panel rounded-2xl p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-300 font-mono text-xs">BILINGUAL GLOSSARY</span>
+                <span class="text-xs text-slateText font-mono">FA ↔ EN</span>
+              </div>
+              <h3 class="text-2xl font-bold text-alabaster mb-3" data-fa="واژه‌نامه تخصصی" data-en="Technical Glossary">واژه‌نامه تخصصی</h3>
+              <p class="text-sm sm:text-base text-slateText leading-relaxed mb-5" data-fa="فرهنگ اصطلاحات کلیدی اکتشاف معدن، زمین‌آمار و گزارش‌دهی بین‌المللی (فارسی - انگلیسی)." data-en="Comprehensive bilingual terminology covering mineral exploration, geostatistics, and international reporting codes (Persian - English).">
+                فرهنگ اصطلاحات کلیدی اکتشاف معدن، زمین‌آمار و گزارش‌دهی بین‌المللی (فارسی - انگلیسی).
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-gold-400/15">
+              <button type="button" onclick="openKnowledgeModal('glossary')" class="inline-flex items-center gap-2 text-sm font-semibold text-gold-400 hover:text-gold-300 transition-colors">
+                <span data-fa="جستجو در واژه‌نامه تخصصی" data-en="Search Glossary Terms">جستجو در واژه‌نامه تخصصی</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </button>
+              <span class="text-xs font-mono text-gold-400/70">JORC / CIM Terms</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. STANDARDS & METHODOLOGY BANNER ==================== -->
+    <section id="standards" class="py-16 sm:py-24 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-panel rounded-3xl p-8 sm:p-12 lg:p-14 border border-gold-400/30 relative overflow-hidden">
+          <!-- Subtle Gold Radial Glow -->
+          <div class="pointer-events-none absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-gold-400/10 blur-3xl"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+            <div class="lg:col-span-7 space-y-5">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-400/10 border border-gold-400/30 text-gold-300 text-xs font-semibold">
+                <span data-fa="چارچوب کیفیت و اعتبارسنجی" data-en="Quality & Validation Framework">چارچوب کیفیت و اعتبارسنجی</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-alabaster leading-snug" data-fa="گزارش‌دهی مهندسی منطبق با استانداردهای بین‌المللی در ایران و کشورهای همسایه" data-en="Engineering Reporting Compliant with International Standards in Iran & Neighboring Countries">
+                گزارش‌دهی مهندسی منطبق با استانداردهای بین‌المللی در ایران و کشورهای همسایه
+              </h2>
+              <p class="text-sm sm:text-base text-slateText leading-relaxed" data-fa="تمامی مراحل جمع‌آوری داده، کنترل کیفیت آزمایشگاهی (QA/QC)، مدلسازی زمین‌شناسی و تخمین ذخیره بر پایه سه اصل اصالت داده، شفافیت روش و قابلیت ممیزی مستقل بنا شده‌اند تا تصمیم‌گیری سرمایه‌گذاران و مدیران معدنی با کمترین عدم‌قطعیت انجام شود." data-en="All stages of data acquisition, laboratory QA/QC, geological modeling, and resource estimation are built on three pillars: data integrity, methodological transparency, and independent auditability—minimizing uncertainty for mining executives and investors.">
+                تمامی مراحل جمع‌آوری داده، کنترل کیفیت آزمایشگاهی (QA/QC)، مدلسازی زمین‌شناسی و تخمین ذخیره بر پایه سه اصل اصالت داده، شفافیت روش و قابلیت ممیزی مستقل بنا شده‌اند تا تصمیم‌گیری سرمایه‌گذاران و مدیران معدنی با کمترین عدم‌قطعیت انجام شود.
+              </p>
+            </div>
+
+            <!-- Standards Emblems -->
+            <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+              <div class="p-4 rounded-2xl bg-obsidian-950/85 border border-gold-400/25 flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-lg font-bold text-gold-300 block">JORC Code</span>
+                  <span class="text-xs text-slateText" data-fa="استاندارد استرالیا برای گزارش‌دهی نتایج اکتشاف و ذخایر" data-en="Australasian Code for Reporting of Exploration Results & Resources">استاندارد استرالیا برای گزارش‌دهی نتایج اکتشاف و ذخایر</span>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-obsidian-950/85 border border-gold-400/25 flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-lg font-bold text-gold-300 block">NI 43-101</span>
+                  <span class="text-xs text-slateText" data-fa="استاندارد ملی کانادا برای افشای فنی پروژه‌های معدنی" data-en="Canadian National Instrument for Mineral Project Disclosure">استاندارد ملی کانادا برای افشای فنی پروژه‌های معدنی</span>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-obsidian-950/85 border border-gold-400/25 flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-lg font-bold text-gold-300 block">CIM Standards</span>
+                  <span class="text-xs text-slateText" data-fa="دستورالعمل‌های بهترین عملکرد در اکتشاف و تخمین ذخیره" data-en="Best Practice Guidelines for Exploration & Resource Estimation">دستورالعمل‌های بهترین عملکرد در اکتشاف و تخمین ذخیره</span>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline-gold max-w-6xl mx-auto"></div>
+
+    <!-- ==================== 6. CONTACT SECTION ==================== -->
+    <section id="contact" class="py-20 sm:py-28 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+          <!-- Left / Start Column: Direct Executive Contact Cards (5 Cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            <div>
+              <div class="inline-flex items-center gap-2 text-gold-400 font-mono text-xs tracking-widest uppercase mb-3">
+                <span class="w-6 h-[1px] bg-gold-400"></span>
+                <span>EXECUTIVE CONTACT</span>
+              </div>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-alabaster mb-4" data-fa="تماس و شروع همکاری" data-en="Contact & Consultation">تماس و شروع همکاری</h2>
+              <p class="text-sm sm:text-base text-slateText leading-relaxed" data-fa="برای بررسی یک محدوده، بازبینی گزارش یا شروع یک پروژهٔ تخمین ذخیره، پیام بدهید. معمولاً ظرف یک روز کاری پاسخ داده می‌شود." data-en="Reach out to review a target area, audit a technical report, or initiate a resource estimation project. Inquiries are typically answered within one business day.">
+                برای بررسی یک محدوده، بازبینی گزارش یا شروع یک پروژهٔ تخمین ذخیره، پیام بدهید. معمولاً ظرف یک روز کاری پاسخ داده می‌شود.
+              </p>
+            </div>
+
+            <!-- Interactive Contact Cards with One-Click Copy -->
+            <div class="space-y-3.5">
+
+              <!-- Phone / WhatsApp -->
+              <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3">
+                <a href="tel:+989135133397" class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-xs text-slateText block" data-fa="تلفن / واتس‌اپ" data-en="Phone / WhatsApp">تلفن / واتس‌اپ</span>
+                    <span dir="ltr" class="font-mono text-sm sm:text-base font-semibold text-alabaster hover:text-gold-300 transition-colors block truncate">+98 913 513 3397</span>
+                  </div>
+                </a>
+                <button type="button" onclick="copyText('+98 913 513 3397', 'شماره تماس کپی شد')" class="px-3 py-1.5 rounded-lg bg-obsidian-950 border border-gold-400/20 text-xs text-gold-300 hover:border-gold-400 transition-colors shrink-0">
+                  کپی
+                </button>
+              </div>
+
+              <!-- Email -->
+              <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3">
+                <a href="mailto:alialinaghi72@gmail.com" class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-xs text-slateText block" data-fa="ایمیل مستقیم" data-en="Direct Email">ایمیل مستقیم</span>
+                    <span dir="ltr" class="font-mono text-sm sm:text-base font-semibold text-alabaster hover:text-gold-300 transition-colors block truncate">alialinaghi72@gmail.com</span>
+                  </div>
+                </a>
+                <button type="button" onclick="copyText('alialinaghi72@gmail.com', 'آدرس ایمیل کپی شد')" class="px-3 py-1.5 rounded-lg bg-obsidian-950 border border-gold-400/20 text-xs text-gold-300 hover:border-gold-400 transition-colors shrink-0">
+                  کپی
+                </button>
+              </div>
+
+              <!-- LinkedIn & Website Row -->
+              <div class="grid grid-cols-2 gap-3.5">
+                <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="glass-panel rounded-2xl p-4 flex items-center gap-3 group">
+                  <div class="w-10 h-10 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] text-slateText block">شبکه حرفه‌ای</span>
+                    <span class="font-latin text-sm font-semibold text-alabaster group-hover:text-gold-300 transition-colors">LinkedIn ↗</span>
+                  </div>
+                </a>
+
+                <a href="https://alialinaghi72.github.io" target="_blank" rel="noopener noreferrer" class="glass-panel rounded-2xl p-4 flex items-center gap-3 group">
+                  <div class="w-10 h-10 rounded-xl bg-obsidian-950 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] text-slateText block">وب‌سایت</span>
+                    <span class="font-mono text-xs font-semibold text-alabaster group-hover:text-gold-300 transition-colors truncate block">alialinaghi72.github.io</span>
+                  </div>
+                </a>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Right / End Column: Executive Inquiry Form (7 Cols) -->
+          <div class="lg:col-span-7">
+            <div class="glass-panel rounded-3xl p-7 sm:p-9 border border-gold-400/25">
+              <div class="mb-6">
+                <h3 class="text-xl sm:text-2xl font-bold text-alabaster" data-fa="ارسال درخواست بررسی فنی یا مشاوره" data-en="Submit Technical Review or Consultation Request">ارسال درخواست بررسی فنی یا مشاوره</h3>
+                <p class="text-xs sm:text-sm text-slateText mt-1.5" data-fa="اطلاعات اولیه پروژه محرمانه تلقی شده و صرفاً جهت ارزیابی فنی بررسی می‌شود." data-en="Preliminary project details are treated as strictly confidential.">
+                  اطلاعات اولیه پروژه محرمانه تلقی شده و صرفاً جهت ارزیابی فنی بررسی می‌شود.
+                </p>
+              </div>
+
+              <form id="executiveContactForm" class="space-y-5" novalidate>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="senderName" class="block text-xs font-semibold text-alabaster/90 mb-2" data-fa="نام و نام خانوادگی / سازمان *" data-en="Full Name / Organization *">نام و نام خانوادگی / سازمان *</label>
+                    <input type="text" id="senderName" name="senderName" required placeholder="مثال: مهندس رضایی / شرکت معدنی..." class="w-full px-4 py-3 rounded-xl bg-obsidian-950/90 border border-gold-400/20 text-sm text-alabaster placeholder-slateText/50 focus:outline-none focus:border-gold-400 transition-colors" />
+                  </div>
+
+                  <div>
+                    <label for="senderContact" class="block text-xs font-semibold text-alabaster/90 mb-2" data-fa="ایمیل یا شماره تماس *" data-en="Email or Phone Number *">ایمیل یا شماره تماس *</label>
+                    <input type="text" id="senderContact" name="senderContact" required placeholder="email@domain.com یا 0912..." class="w-full px-4 py-3 rounded-xl bg-obsidian-950/90 border border-gold-400/20 text-sm text-alabaster placeholder-slateText/50 focus:outline-none focus:border-gold-400 transition-colors" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="projectTopic" class="block text-xs font-semibold text-alabaster/90 mb-2" data-fa="موضوع پروژه" data-en="Project Scope">موضوع پروژه</label>
+                  <select id="projectTopic" name="projectTopic" class="w-full px-4 py-3 rounded-xl bg-obsidian-950/90 border border-gold-400/20 text-sm text-alabaster focus:outline-none focus:border-gold-400 transition-colors">
+                    <option value="تخمین ذخیره">تخمین ذخیره (Resource Estimation / Geostatistics)</option>
+                    <option value="مدل‌سازی سه‌بعدی">مدل‌سازی زمین‌شناسی سه‌بعدی (3D Geological Modeling)</option>
+                    <option value="بازبینی گزارش">بازبینی فنی و ممیزی گزارش‌ها (QA/QC & Due Diligence)</option>
+                    <option value="طراحی اکتشاف">طراحی و مدیریت اکتشاف (Exploration Design)</option>
+                    <option value="سایر">سایر موارد و مشاوره تخصصی</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="projectMessage" class="block text-xs font-semibold text-alabaster/90 mb-2" data-fa="شرح کوتاه محدوده یا نیاز فنی *" data-en="Brief Project / Target Description *">شرح کوتاه محدوده یا نیاز فنی *</label>
+                  <textarea id="projectMessage" name="projectMessage" rows="4" required placeholder="نوع ماده معدنی (طلا، مس، پلی‌متال)، مرحله فعلی اکتشاف، حجم داده‌های حفاری یا هدف بررسی..." class="w-full px-4 py-3 rounded-xl bg-obsidian-950/90 border border-gold-400/20 text-sm text-alabaster placeholder-slateText/50 focus:outline-none focus:border-gold-400 transition-colors resize-none"></textarea>
+                </div>
+
+                <!-- Form Error / Success Banner -->
+                <div id="formFeedback" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <button type="submit" class="px-7 py-3.5 rounded-xl text-sm font-bold bg-gradient-to-l from-gold-400 via-gold-500 to-gold-400 text-obsidian-950 shadow-gold-soft hover:shadow-gold-glow hover:brightness-105 transition-all">
+                    <span data-fa="ثبت و آماده‌سازی پیام" data-en="Prepare & Send Inquiry">ثبت و آماده‌سازی پیام</span>
+                  </button>
+
+                  <button type="button" id="directMailtoBtn" class="px-5 py-3 rounded-xl text-xs font-semibold text-gold-300 bg-obsidian-950 border border-gold-400/25 hover:border-gold-400 transition-colors">
+                    <span data-fa="باز کردن مستقیم در ایمیل ↗" data-en="Open in Email Client ↗">باز کردن مستقیم در ایمیل ↗</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 7. FOOTER ==================== -->
+  <footer class="relative z-10 border-t border-gold-400/20 bg-obsidian-950 pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+
+        <!-- Brand Column -->
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-obsidian-800 border border-gold-400/35 flex items-center justify-center font-serif font-bold text-xs text-gold-300">AA</div>
+            <span class="text-lg font-bold text-alabaster" data-fa="علی علینقی" data-en="Ali Alinaghi">علی علینقی</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slateText leading-relaxed max-w-md" data-fa="کارشناس ارشد اکتشاف معدن، تخمین ذخیره و مدل‌سازی سه‌بعدی — ارائه خدمات مهندسی قابل ممیزی منطبق با JORC و NI 43-101." data-en="Senior Mineral Exploration, Resource Estimation & 3D Modeling Specialist — Auditable engineering services compliant with JORC & NI 43-101.">
+            کارشناس ارشد اکتشاف معدن، تخمین ذخیره و مدل‌سازی سه‌بعدی — ارائه خدمات مهندسی قابل ممیزی منطبق با JORC و NI 43-101.
+          </p>
+        </div>
+
+        <!-- Content Links Column -->
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gold-400" data-fa="بخش محتوا" data-en="Content">بخش محتوا</h4>
+          <ul class="grid grid-cols-2 gap-2.5 text-sm text-slateText">
+            <li><a href="#knowledge" onclick="openKnowledgeModal('articles')" class="hover:text-gold-300 transition-colors" data-fa="مقالات" data-en="Articles">مقالات</a></li>
+            <li><a href="#knowledge" onclick="openKnowledgeModal('atlas')" class="hover:text-gold-300 transition-colors" data-fa="اطلس کانسارها" data-en="Deposit Atlas">اطلس کانسارها</a></li>
+            <li><a href="#knowledge" onclick="openKnowledgeModal('tools')" class="hover:text-gold-300 transition-colors" data-fa="ابزارها" data-en="Tools">ابزارها</a></li>
+            <li><a href="#knowledge" onclick="openKnowledgeModal('glossary')" class="hover:text-gold-300 transition-colors" data-fa="واژه‌نامه" data-en="Glossary">واژه‌نامه</a></li>
+            <li><a href="https://alialinaghi72.github.io/feed.xml" target="_blank" rel="noopener noreferrer" class="hover:text-gold-300 transition-colors">خوراک RSS</a></li>
+            <li><button type="button" onclick="toggleLanguage()" class="hover:text-gold-300 transition-colors font-latin">English</button></li>
+          </ul>
+        </div>
+
+        <!-- Contact Column -->
+        <div class="md:col-span-3 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gold-400" data-fa="بخش تماس" data-en="Contact">بخش تماس</h4>
+          <ul class="space-y-2.5 text-sm text-slateText">
+            <li>
+              <a href="tel:+989135133397" dir="ltr" class="font-mono hover:text-gold-300 transition-colors inline-block">+98 913 513 3397</a>
+            </li>
+            <li>
+              <a href="mailto:alialinaghi72@gmail.com" dir="ltr" class="font-mono hover:text-gold-300 transition-colors inline-block">alialinaghi72@gmail.com</a>
+            </li>
+            <li>
+              <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="font-latin hover:text-gold-300 transition-colors inline-block">LinkedIn</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slateText">
+        <p data-fa="© ۲۰۲۶ علی علینقی — تمامی حقوق محفوظ است." data-en="© 2026 Ali Alinaghi — All rights reserved.">© ۲۰۲۶ علی علینقی</p>
+        <a href="#top" class="px-4 py-2 rounded-xl bg-obsidian-900 border border-gold-400/20 text-alabaster hover:border-gold-400 hover:text-gold-300 transition-all inline-flex items-center gap-1.5">
+          <span data-fa="بازگشت به بالا ↑" data-en="Back to Top ↑">بازگشت به بالا ↑</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== KNOWLEDGE PREVIEW MODAL ==================== -->
+  <div id="knowledgeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian-950/85 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-gold-400/40 shadow-luxury-card relative max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gold-400/20 pb-4 mb-5">
+        <div>
+          <span id="modalEyebrow" class="font-mono text-xs text-gold-400 uppercase tracking-wider block">KNOWLEDGE PREVIEW</span>
+          <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold text-alabaster mt-0.5">عنوان بخش</h3>
+        </div>
+        <button type="button" onclick="closeKnowledgeModal()" aria-label="بستن پنجره" class="w-9 h-9 rounded-xl bg-obsidian-900 border border-white/10 text-slateText hover:text-gold-300 flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div id="modalBody" class="space-y-4 text-sm text-slateText leading-relaxed">
+        <!-- Dynamic Content Injected via JS -->
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-gold-400/15 flex items-center justify-between">
+        <a href="https://alialinaghi72.github.io" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-gold-300 hover:underline">
+          مشاهده نسخه کامل در وب‌سایت اصلی ↗
+        </a>
+        <button type="button" onclick="closeKnowledgeModal()" class="px-5 py-2 rounded-xl bg-obsidian-800 border border-gold-400/25 text-xs font-semibold text-alabaster hover:border-gold-400">
+          بستن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-6 left-6 z-50 pointer-events-none opacity-0 translate-y-3">
+    <div class="px-4 py-3 rounded-xl bg-obsidian-800 border border-gold-400/50 text-alabaster text-xs sm:text-sm font-medium shadow-gold-glow flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+      <span id="toastMessage">کپی شد</span>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT INTERACTIVITY ==================== -->
+  <script>
+    // 1. Subtle Interactive Topographic Elevation Contour Canvas
+    (function initTopographicCanvas() {
+      const canvas = document.getElementById('topoCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      let mouseX = width * 0.5;
+      let mouseY = height * 0.35;
+      let targetX = mouseX;
+      let targetY = mouseY;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      });
+
+      let time = 0;
+      function drawContours() {
+        time += 0.004;
+        mouseX += (targetX - mouseX) * 0.04;
+        mouseY += (targetY - mouseY) * 0.04;
+
+        ctx.clearRect(0, 0, width, height);
+        const rings = 9;
+        const centerX = width * 0.72 + (mouseX - width * 0.5) * 0.04;
+        const centerY = height * 0.28 + (mouseY - height * 0.5) * 0.04;
+
+        for (let r = 1; r <= rings; r++) {
+          ctx.beginPath();
+          const baseRadius = r * 68;
+          ctx.strokeStyle = `rgba(212, 175, 55, ${0.11 - r * 0.009})`;
+          ctx.lineWidth = r % 3 === 0 ? 1.1 : 0.65;
+
+          for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.08) {
+            const distortion =
+              Math.sin(a * 3 + time + r * 0.4) * 18 +
+              Math.cos(a * 2 - time * 0.8) * 14;
+            const rad = baseRadius + distortion;
+            const x = centerX + Math.cos(a) * rad * 1.25;
+            const y = centerY + Math.sin(a) * rad * 0.85;
+            if (a === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        requestAnimationFrame(drawContours);
+      }
+
+      window.addEventListener('load', drawContours);
+    })();
+
+    // 2. Mobile Navigation Drawer
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const menuIconOpen = document.getElementById('menuIconOpen');
+    const menuIconClose = document.getElementById('menuIconClose');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden');
+      menuIconOpen.classList.toggle('hidden', isHidden);
+      menuIconClose.classList.toggle('hidden', !isHidden);
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuIconOpen.classList.remove('hidden');
+        menuIconClose.classList.add('hidden');
+      });
+    });
+
+    // 3. Bilingual Preview Switcher (FA <-> EN)
+    let currentLang = 'fa';
+    function toggleLanguage() {
+      currentLang = currentLang === 'fa' ? 'en' : 'fa';
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('lang', currentLang);
+      htmlEl.setAttribute('dir', currentLang === 'fa' ? 'rtl' : 'ltr');
+
+      document.querySelectorAll('[data-fa][data-en]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${currentLang}`);
+      });
+
+      const toggleLabel = currentLang === 'fa' ? 'English' : 'فارسی';
+      document.getElementById('langToggleText').textContent = toggleLabel;
+      document.getElementById('langToggleBtnMobile').textContent = toggleLabel;
+
+      showToast(currentLang === 'en' ? 'Switched to English Executive Preview' : 'نمایش فارسی فعال شد');
+    }
+
+    document.getElementById('langToggleBtn').addEventListener('click', toggleLanguage);
+    document.getElementById('langToggleBtnMobile').addEventListener('click', toggleLanguage);
+
+    // 4. Knowledge Hub Filter Tabs
+    const pillarTabs = document.querySelectorAll('.pillar-tab');
+    const pillarCards = document.querySelectorAll('.pillar-card');
+
+    function filterPillars(selected) {
+      pillarTabs.forEach(tab => {
+        const isMatch = tab.getAttribute('data-tab') === selected;
+        tab.classList.toggle('bg-gold-400', isMatch);
+        tab.classList.toggle('text-obsidian-950', isMatch);
+        tab.classList.toggle('bg-obsidian-800', !isMatch);
+        tab.classList.toggle('text-slateText', !isMatch);
+      });
+
+      pillarCards.forEach(card => {
+        const cardType = card.getAttribute('data-pillar');
+        if (selected === 'all' || cardType === selected) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    pillarTabs.forEach(tab => {
+      tab.addEventListener('click', () => filterPillars(tab.getAttribute('data-tab')));
+    });
+
+    document.querySelectorAll('.nav-pillar-link').forEach(link => {
+      link.addEventListener('click', () => {
+        const filter = link.getAttribute('data-filter');
+        if (filter) filterPillars(filter);
+      });
+    });
+
+    // 5. Knowledge Hub Interactive Preview Modal (Includes Interactive Grade-Tonnage Calculator)
+    const modalData = {
+      atlas: {
+        eyebrow: 'DEPOSIT ATLAS // اطلس کانسارها',
+        title: 'اطلس کانسارها و تیپ‌های معدنی',
+        html: `
+          <p class="text-alabaster/90">مرجع طبقه‌بندی‌شده تیپ‌های کانساری با تمرکز بر کمربندهای متالوژنی ایران و جهان:</p>
+          <div class="space-y-3 mt-3">
+            <div class="p-4 rounded-2xl bg-obsidian-950 border border-gold-400/20">
+              <h4 class="font-bold text-gold-300">۱. سیستم‌های مس پورفیری (Porphyry Cu ± Au ± Mo)</h4>
+              <p class="text-xs text-slateText mt-1">الگوی دگرسانی پتاسیک، فیلیک، آرژیلیک و پروپیلیتیک؛ همراه با شاخص‌های ژئوفیزیک مغناطیس‌سنجی و IP/RS.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-obsidian-950 border border-gold-400/20">
+              <h4 class="font-bold text-gold-300">۲. کانسارهای طلای کوهزایی و اپی‌حرارتی (Orogenic & Epithermal Au)</h4>
+              <p class="text-xs text-slateText mt-1">تحلیل پهنه‌های برشی، رگه‌های کوارتز-سولفید و پروتکل‌های نمونه‌برداری عیارهای ناگت بالا.</p>
+            </div>
+          </div>
+        `
+      },
+      articles: {
+        eyebrow: 'TECHNICAL ARTICLES // مقالات تخصصی',
+        title: 'یادداشت‌ها و مقالات فنی اکتشاف و زمین‌آمار',
+        html: `
+          <div class="space-y-3">
+            <div class="p-4 rounded-2xl bg-obsidian-950 border border-white/10">
+              <span class="font-mono text-[11px] text-gold-400">QA/QC • JORC Table 1</span>
+              <h4 class="font-bold text-alabaster mt-1">چگونه پایگاه داده حفاری را برای ممیزی بین‌المللی آماده کنیم؟</h4>
+              <p class="text-xs text-slateText mt-1">بررسی نرخ درج نمونه‌های شاهد (CRM)، بلنک و تکراری و تحلیل نمودارهای کنترلی شوهارت.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-obsidian-950 border border-white/10">
+              <span class="font-mono text-[11px] text-gold-400">GEOSTATISTICS</span>
+              <h4 class="font-bold text-alabaster mt-1">مقایسه کریجینگ معمولی (OK) و شبیه‌سازی شرطی در مدل‌سازی عیار</h4>
+              <p class="text-xs text-slateText mt-1">مدیریت اثر هموارسازی (Smoothing Effect) و تعیین عدم‌قطعیت در طبقه‌بندی Measured و Indicated.</p>
+            </div>
+          </div>
+        `
+      },
+      tools: {
+        eyebrow: 'EXPLORATION TOOLS // محاسبه‌گر سریع',
+        title: 'محاسبه‌گر سریع تناژ و فلز محتوی (Quick Tonnage & Metal)',
+        html: `
+          <p class="text-xs text-slateText">محاسبه سریع تناژ ماده معدنی و مقدار فلز محتوی بر اساس حجم مدل بلوکی، وزن مخصوص (SG) و عیار:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+            <div>
+              <label class="block text-[11px] text-alabaster mb-1">حجم بلوک (m³)</label>
+              <input id="calcVol" type="number" value="250000" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-gold-400/25 text-alabaster font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-alabaster mb-1">چگالی / SG (t/m³)</label>
+              <input id="calcSG" type="number" step="0.05" value="2.65" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-gold-400/25 text-alabaster font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-alabaster mb-1">عیار میانگین (g/t یا %)</label>
+              <input id="calcGrade" type="number" step="0.1" value="1.4" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-gold-400/25 text-alabaster font-mono text-xs" />
+            </div>
+          </div>
+          <button type="button" onclick="runQuickCalc()" class="mt-3 px-4 py-2 rounded-xl bg-gold-400 text-obsidian-950 font-bold text-xs">محاسبه تناژ</button>
+          <div id="calcOutput" class="mt-3 p-3.5 rounded-xl bg-obsidian-950 border border-gold-400/30 font-mono text-xs text-gold-300">
+            تناژ کل: 662,500 تن | فلز محتوی: 927,500 واحد عیاری
+          </div>
+        `
+      },
+      glossary: {
+        eyebrow: 'TECHNICAL GLOSSARY // واژه‌نامه تخصصی',
+        title: 'واژه‌نامه دوزبانه اکتشاف و استانداردهای گزارش‌دهی',
+        html: `
+          <div class="space-y-2.5">
+            <div class="p-3.5 rounded-xl bg-obsidian-950 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-gold-300">Competent Person (CP) / Qualified Person (QP)</span>
+              <span class="text-xs text-alabaster">شخص ذی‌صلاح در استانداردهای JORC و NI 43-101</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-obsidian-950 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-gold-300">Nugget Effect</span>
+              <span class="text-xs text-alabaster">اثر قطعه‌ای در واریوگرام (تغییرات کوتاه‌دامنه و خطای نمونه‌برداری)</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-obsidian-950 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-gold-300">Cut-off Grade</span>
+              <span class="text-xs text-alabaster">عیار حد اقتصادی برای تفکیک ماده معدنی از باطله</span>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    function openKnowledgeModal(key) {
+      const item = modalData[key];
+      if (!item) return;
+      document.getElementById('modalEyebrow').textContent = item.eyebrow;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalBody').innerHTML = item.html;
+      const modal = document.getElementById('knowledgeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeKnowledgeModal() {
+      const modal = document.getElementById('knowledgeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    window.runQuickCalc = function() {
+      const vol = parseFloat(document.getElementById('calcVol').value) || 0;
+      const sg = parseFloat(document.getElementById('calcSG').value) || 0;
+      const grade = parseFloat(document.getElementById('calcGrade').value) || 0;
+      const tonnage = vol * sg;
+      const metal = tonnage * grade;
+      document.getElementById('calcOutput').textContent =
+        `تناژ کل: ${tonnage.toLocaleString('en-US')} تن | فلز محتوی (Tonnage × Grade): ${metal.toLocaleString('en-US')}`;
+    };
+
+    // Close modal on backdrop click
+    document.getElementById('knowledgeModal').addEventListener('click', (e) => {
+      if (e.target.id === 'knowledgeModal') closeKnowledgeModal();
+    });
+
+    // 6. Clipboard Copy Utility (iFrame-safe)
+    function copyText(text, label) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(label || 'کپی شد');
+      } catch (err) {
+        showToast('امکان کپی خودکار وجود ندارد');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      container.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.add('opacity-0', 'translate-y-3');
+      }, 2800);
+    }
+
+    // 7. Executive Contact Form Validation & Mailto Integration
+    const contactForm = document.getElementById('executiveContactForm');
+    const formFeedback = document.getElementById('formFeedback');
+
+    function buildMailtoUrl() {
+      const name = document.getElementById('senderName').value.trim();
+      const contact = document.getElementById('senderContact').value.trim();
+      const topic = document.getElementById('projectTopic').value;
+      const msg = document.getElementById('projectMessage').value.trim();
+
+      const subject = encodeURIComponent(`درخواست مشاوره معدنی: ${topic} - ${name || 'بازدیدکننده سایت'}`);
+      const body = encodeURIComponent(
+        `نام / سازمان: ${name}\nراه ارتباطی: ${contact}\nموضوع پروژه: ${topic}\n\nشرح درخواست:\n${msg}`
+      );
+      return `mailto:alialinaghi72@gmail.com?subject=${subject}&body=${body}`;
+    }
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('senderName').value.trim();
+      const contact = document.getElementById('senderContact').value.trim();
+      const msg = document.getElementById('projectMessage').value.trim();
+
+      if (!name || !contact || !msg) {
+        formFeedback.className = 'rounded-xl p-4 text-xs sm:text-sm bg-red-950/70 border border-red-500/40 text-red-200 block';
+        formFeedback.textContent = 'لطفاً نام، راه ارتباطی و شرح کوتاه محدوده یا نیاز فنی را وارد نمایید.';
+        return;
+      }
+
+      formFeedback.className = 'rounded-xl p-4 text-xs sm:text-sm bg-emerald-950/70 border border-gold-400/40 text-alabaster block';
+      formFeedback.innerHTML = `
+        <strong class="text-gold-300 block mb-1">درخواست شما با موفقیت آماده شد.</strong>
+        برای ارسال فوری به صندوق ایمیل مهندس علینقی، روی دکمه «باز کردن مستقیم در ایمیل» کلیک کنید یا پیام را از طریق واتس‌اپ (<span dir="ltr" class="font-mono">+98 913 513 3397</span>) ارسال نمایید.
+      `;
+      showToast('فرم بررسی و آماده ارسال شد');
+    });
+
+    document.getElementById('directMailtoBtn').addEventListener('click', () => {
+      window.location.href = buildMailtoUrl();
+    });
+  </script>
+</body>
+</html>
