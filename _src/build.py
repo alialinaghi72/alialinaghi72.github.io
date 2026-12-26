@@ -165,8 +165,30 @@ def analytics():
                 f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{config.GA4_ID}');</script>\n")
     return out
 
+def seo_title(title):
+    """نگه‌داشتن عنوان‌های نتایج جست‌وجو کوتاه و معنادار، بدون تغییر H1 صفحه."""
+    title = re.sub(r'\s*\|\s*(?:علی علینقی|Ali Alinaghi)\s*$', '', str(title)).strip()
+    if len(title) < 30:
+        brand = 'علی علینقی' if re.search(r'[\u0600-\u06ff]', title) else 'Ali Alinaghi'
+        return f'{title} | {brand}'
+    if len(title) <= 60:
+        return title
+    for sep in (' | ', ' — ', ': '):
+        if sep in title:
+            first = title.split(sep, 1)[0].strip()
+            if 30 <= len(first) <= 60:
+                return first
+    return title[:57].rsplit(' ', 1)[0].rstrip('،,:؛—-') + '…'
+
+def seo_description(desc):
+    """خلاصهٔ متا را در محدودهٔ خوانا نگه می‌دارد؛ متن بدنه دست‌نخورده می‌ماند."""
+    desc = re.sub(r'\s+', ' ', str(desc)).strip()
+    if len(desc) <= 155:
+        return desc
+    return desc[:152].rsplit(' ', 1)[0].rstrip('،,:؛—-') + '…'
+
 def head(lang, kind, slug, title, desc, ld=None, og_type='article', og_label='', extra=''):
-    l = L[lang]; u = url(lang, kind, slug)
+    l = L[lang]; u = url(lang, kind, slug); stitle = seo_title(title); sdesc = seo_description(desc)
     img = SITE + og_image(lang, kind, slug, title, og_label)
     ld_tag = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(",", ":"))}</script>' if ld else ''
     verify = '<meta name="google-site-verification" content="yGlYYZduh8Y1SDMxFbUH2CFhwXWF_r1zAWW8D1_FwbQ">\n' if lang == 'fa' and kind == 'home' else ''
@@ -175,8 +197,8 @@ def head(lang, kind, slug, title, desc, ld=None, og_type='article', og_label='',
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{verify}<title>{esc(title)}</title>
-<meta name="description" content="{esc(desc)}">
+{verify}<title>{esc(stitle)}</title>
+<meta name="description" content="{esc(sdesc)}">
 <meta name="author" content="{l["name"]}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#0B0E10">
@@ -193,16 +215,18 @@ def head(lang, kind, slug, title, desc, ld=None, og_type='article', og_label='',
 <meta property="og:site_name" content="{l["name"]}">
 <meta property="og:locale" content="{l["locale"]}">
 <meta property="og:locale:alternate" content="{l["alt_locale"]}">
-<meta property="og:title" content="{esc(title)}">
-<meta property="og:description" content="{esc(desc)}">
+<meta property="og:title" content="{esc(stitle)}">
+<meta property="og:description" content="{esc(sdesc)}">
 <meta property="og:url" content="{u}">
 <meta property="og:image" content="{img}">
+<meta property="og:image:alt" content="{esc(stitle)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{esc(title)}">
-<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:title" content="{esc(stitle)}">
+<meta name="twitter:description" content="{esc(sdesc)}">
 <meta name="twitter:image" content="{img}">
+<meta name="twitter:image:alt" content="{esc(stitle)}">
 <link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V["site.css"]}">
 <script>document.documentElement.classList.add('js')</script>
