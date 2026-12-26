@@ -146,8 +146,16 @@
   // contact form: posts to a form service when data-endpoint is set, otherwise email / WhatsApp
   var form=document.getElementById('form'); if(!form) return;
   var status=document.getElementById('f-status');
-  function fields(){ return {n:form.elements.name.value.trim(), m:form.elements.email.value.trim(), t:form.elements.message.value.trim()}; }
-  function text(f){ return f.t+'\n\n'+f.n+(f.m?' — '+f.m:''); }
+  function fields(){ return {n:form.elements.name.value.trim(), c:form.elements.company.value.trim(), m:form.elements.email.value.trim(), o:form.elements.commodity.value.trim(), l:form.elements.location.value.trim(), s:form.elements.stage.value.trim(), t:form.elements.message.value.trim()}; }
+  function text(f){
+    var rows=[];
+    if(f.c) rows.push((fa?'شرکت: ':'Company: ')+f.c);
+    if(f.m) rows.push((fa?'ایمیل: ':'Email: ')+f.m);
+    if(f.o) rows.push((fa?'مادهٔ معدنی: ':'Commodity: ')+f.o);
+    if(f.l) rows.push((fa?'موقعیت پروژه: ':'Project location: ')+f.l);
+    if(f.s) rows.push((fa?'مرحلهٔ پروژه: ':'Project stage: ')+f.s);
+    return f.t+'\n\n'+rows.join('\n')+'\n\n'+(fa?'نام: ':'Name: ')+f.n;
+  }
   function subject(f){ return (fa?'درخواست مشاوره از ':'Consulting enquiry from ')+f.n; }
   document.getElementById('f-wa').addEventListener('click',function(){
     if(!form.reportValidity()) return;
@@ -163,7 +171,7 @@
     }
     status.textContent=fa?'در حال ارسال…':'Sending…';
     fetch(endpoint,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},
-      body:JSON.stringify({name:f.n,email:f.m,message:f.t,_subject:subject(f)})})
+      body:JSON.stringify({name:f.n,company:f.c,email:f.m,commodity:f.o,location:f.l,stage:f.s,message:f.t,_subject:subject(f)})})
       .then(function(r){ if(!r.ok) throw 0; form.reset(); status.textContent=fa?'پیام شما ارسال شد. سپاس.':'Message sent. Thank you.'; })
       .catch(function(){ status.textContent=fa?'ارسال انجام نشد. لطفاً از واتس‌اپ یا ایمیل استفاده کنید.':'Sending failed. Please use WhatsApp or email.'; });
   });

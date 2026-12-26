@@ -215,6 +215,7 @@ def head(lang, kind, slug, title, desc, ld=None, og_type='article', og_label='',
 def header(lang, kind='home', slug=None):
     l = L[lang]; other = l['other_lang']; is_home = kind == 'home'
     items = [('services', l['n_svc'], '#services' if is_home else l['home'] + '#services'),
+             ('projects', 'پروژه‌ها' if lang == 'fa' else 'Projects', '#projects' if is_home else l['home'] + '#projects'),
              ('art', l['n_art'], path(lang, 'art'))]
     if DEPS: items.append(('atlas', l['n_atlas'], path(lang, 'atlas')))
     items += [('tools', l['n_tools'], path(lang, 'tools')), ('contact', l['n_contact'], '#contact' if is_home else l['home'] + '#contact')]

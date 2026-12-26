@@ -129,6 +129,7 @@ html[dir="ltr"] .hero::before{background-position:82% 30%,0 0,0 0}
 .hero h1{font-size:clamp(2.3rem,6.4vw,3.7rem);font-weight:650;letter-spacing:-.015em}
 .role{color:var(--copper-hi);margin:14px 0 18px;font-size:clamp(1rem,2.2vw,1.12rem);font-weight:450}
 .hero p{color:var(--muted);max-width:56ch;margin:0}
+.hero-note{font-size:.78rem!important;color:#74818A!important;margin-top:14px!important}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .btn{
   display:inline-flex;align-items:center;gap:9px;text-decoration:none;font:inherit;font-size:.93rem;
@@ -169,6 +170,16 @@ html[dir="rtl"] .legend .ramp{background:linear-gradient(270deg,#2E3A3E,#C97B3D,
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:10px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr;gap:34px}}
 .grid2 h3{font-size:1rem;font-weight:550}
+
+/* fit / engagement path */
+.fit{background:linear-gradient(90deg,rgba(201,123,61,.045),transparent 48%,rgba(94,156,139,.035))}
+.fit-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:start}
+.fit-grid h2{max-width:22ch}
+.fit-list{border-top:1px solid var(--line);margin-top:8px}
+.fit-list div{display:grid;grid-template-columns:92px 1fr;gap:18px;padding:17px 0;border-bottom:1px solid var(--line-soft)}
+.fit-list b{color:var(--copper-hi);font-size:.88rem;font-weight:550}
+.fit-list span{color:var(--muted);font-size:.92rem}
+@media(max-width:760px){.fit-grid{grid-template-columns:1fr;gap:30px}.fit-grid h2{max-width:none}.fit-list{margin-top:0}}
 
 /* services */
 .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:38px;background:var(--line-soft);border:1px solid var(--line-soft)}
@@ -216,6 +227,9 @@ html[dir="rtl"] .flow li::after{background:linear-gradient(270deg,var(--copper-d
 .proj-row span{color:var(--muted);font-size:.93rem}
 .proj-row .place{color:var(--copper-hi);font-size:.92rem;display:flex;align-items:center;gap:8px}
 .proj-row .place::before{content:"";width:6px;height:6px;border:1px solid var(--copper);transform:rotate(45deg);flex:none}
+.cta-inline{margin:0;color:var(--muted);font-size:.9rem}
+.section-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:26px}
+@media(max-width:620px){.section-cta{align-items:flex-start;flex-direction:column}}
 @media(max-width:700px){
   .proj-row{grid-template-columns:1fr;gap:3px;padding-inline:0}
   .proj-row.head{display:none}
